@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Quotation module
+- Keep client-safe quotation schemas, money calculations, filters and WhatsApp formatting in `src/lib/quotation.ts`; reuse them for server validation to avoid divergent rules.
+- Keep quotation business-rule tests in `src/test/quotation.test.ts`; expected values must reflect the owner's requirements.
+- Do not invent the existing site's visual system; wait for the owner's reference before styling the quotation interface.
