@@ -32,4 +32,5 @@ use the editor.
 ## Quotation module
 - Keep client-safe quotation schemas, money calculations, filters and WhatsApp formatting in `src/lib/quotation.ts`; reuse them for server validation to avoid divergent rules.
 - Keep quotation business-rule tests in `src/test/quotation.test.ts`; expected values must reflect the owner's requirements.
-- Do not invent the existing site's visual system; wait for the owner's reference before styling the quotation interface.
+- A provisional warm patisserie design and sample catalog are authorized; label sample catalog values visibly until the owner supplies real products.
+- Use a public catalog SELECT policy and a narrowly validated quotation-creation RPC that recomputes prices from active products; quotation rows are never publicly readable.
