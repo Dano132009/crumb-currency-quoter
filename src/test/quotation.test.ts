@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { changeQuantity, detailFor, totalFor, filterProducts, quotationSchema, whatsappUrl, type Product } from "@/lib/quotation";
+import { changeQuantity, detailFor, totalFor, filterProducts, quotationSchema, whatsappUrl, money, currencyConfig, type Product } from "@/lib/quotation";
 const product: Product = { id: "00000000-0000-4000-8000-000000000001", nombre: "Torta de limón", categoria: "Tortas", porciones_info: "12 porciones", unidad: "unidad", precio_unitario: 85.5, activo: true };
 const input = { nombre_cliente: "Ana", telefono: "", fecha_evento: "", notas: "", tipo_entrega: "Retiro en pastelería", items: [{ id: product.id, cantidad: 1 }] };
 describe("Reglas de cotización", () => {
+  it("formatea los importes en dólares estadounidenses", () => {
+    expect(currencyConfig.currency).toBe("USD");
+    expect(money(85.5)).toBe("USD\u00a085.50");
+  });
   it("mantiene el mínimo de una unidad", () => { expect(changeQuantity(1, -1)).toBe(1); expect(changeQuantity(2, 1)).toBe(3); });
   it("rechaza cantidades fraccionarias y no positivas", () => { for (const cantidad of [0, -1, 1.5]) expect(quotationSchema.safeParse({ ...input, items: [{ id: product.id, cantidad }] }).success).toBe(false); });
   it("calcula subtotales y total por cantidad", () => { const detail = detailFor([{ product, cantidad: 3 }, { product: { ...product, precio_unitario: 12.3 }, cantidad: 2 }]); expect(detail[0]?.subtotal).toBe(256.5); expect(totalFor(detail)).toBe(281.1); });

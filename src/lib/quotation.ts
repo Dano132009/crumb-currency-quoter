@@ -34,15 +34,16 @@ export function filterProducts(products: Product[], category: string, search: st
   const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
   return products.filter((p) => p.activo && (category === "Todos" || p.categoria === category) && normalize(p.nombre).includes(normalize(search.trim().slice(0, 100))));
 }
-export const currencyConfig = { currency: "PEN", locale: "es-PE" };
-export function money(value: number) { return new Intl.NumberFormat(currencyConfig.locale, { style: "currency", currency: currencyConfig.currency }).format(value); }
+export const currencyConfig = { currency: "USD", locale: "es-PE" };
+export const BAKERY_NAME = "Dulces caprichos";
+export function money(value: number) { return new Intl.NumberFormat(currencyConfig.locale, { style: "currency", currency: currencyConfig.currency, currencyDisplay: "code" }).format(value); }
 // Número del negocio en formato internacional, solo dígitos. Completar antes de publicar.
 export const WHATSAPP_NUMBER = "";
 export type Receipt = { id: string; created_at: string; cliente: Omit<QuotationInput, "items">; detalle: ReturnType<typeof detailFor>; total: number };
 export function whatsappUrl(receipt: Receipt, phone = WHATSAPP_NUMBER) {
   const validPhone = z.string().regex(/^\d{8,15}$/).safeParse(phone);
   if (!validPhone.success) return null;
-  const text = ["*Cotización de tortas y postres*", `N.º ${receipt.id}`, `Cliente: ${receipt.cliente.nombre_cliente}`,
+  const text = [`*${BAKERY_NAME} — Cotización de tortas y postres*`, `N.º ${receipt.id}`, `Cliente: ${receipt.cliente.nombre_cliente}`,
     receipt.cliente.telefono ? `Contacto: ${receipt.cliente.telefono}` : "",
     ...receipt.detalle.map((item) => `• ${item.cantidad} × ${item.nombre} (${item.porciones_info}; ${item.unidad}) — ${money(item.precio_unitario)} c/u — ${money(item.subtotal)}`),
     `*Total: ${money(receipt.total)}*`, `Entrega: ${receipt.cliente.tipo_entrega}`,
