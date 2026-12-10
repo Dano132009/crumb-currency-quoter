@@ -18,10 +18,19 @@ describe("Reglas de cotización", () => {
   it("permite datos de contacto y fecha opcionales", () => { expect(quotationSchema.safeParse(input).success).toBe(true); });
   it("rechaza fechas inexistentes", () => { expect(quotationSchema.safeParse({ ...input, fecha_evento: "2026-02-30" }).success).toBe(false); });
   it("limita entrega a retiro o domicilio", () => { expect(quotationSchema.safeParse({ ...input, tipo_entrega: "otro" }).success).toBe(false); });
-  it("codifica todos los detalles para WhatsApp y requiere número real", () => {
+  it("usa el número real de la pastelería en el enlace de WhatsApp", () => {
+    const cliente = quotationSchema.parse({ ...input });
+    const receipt = { id: "ABC", created_at: "", cliente, detalle: detailFor([{ product, cantidad: 2 }]), total: 171 };
+    expect(whatsappUrl(receipt)).toContain("https://wa.me/593981019659?text=");
+  });
+  it("no genera enlace con un número inválido", () => {
+    const cliente = quotationSchema.parse({ ...input });
+    const receipt = { id: "ABC", created_at: "", cliente, detalle: detailFor([{ product, cantidad: 2 }]), total: 171 };
+    for (const phone of ["", "abc123", "1234567"]) expect(whatsappUrl(receipt, phone)).toBeNull();
+  });
+  it("codifica todos los detalles para WhatsApp", () => {
     const cliente = quotationSchema.parse({ ...input, notas: "Amor & alegría", fecha_evento: "2026-12-20" });
     const receipt = { id: "ABC", created_at: "", cliente, detalle: detailFor([{ product, cantidad: 2 }]), total: 171 };
-    expect(whatsappUrl(receipt)).toBeNull();
     const url = whatsappUrl(receipt, "51987654321"); expect(url).toContain("https://wa.me/51987654321?text=");
     const message = decodeURIComponent(url?.split("?text=")[1] ?? "");
     expect(message).toContain("2 × Torta de limón"); expect(message).toContain("2026-12-20"); expect(message).toContain("Amor & alegría"); expect(message).toContain("171");
