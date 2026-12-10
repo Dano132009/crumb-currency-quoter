@@ -34,3 +34,6 @@ use the editor.
 - Keep quotation business-rule tests in `src/test/quotation.test.ts`; expected values must reflect the owner's requirements.
 - A provisional warm patisserie design and sample catalog are authorized; label sample catalog values visibly until the owner supplies real products.
 - Use a public catalog SELECT policy and a narrowly validated quotation-creation RPC that recomputes prices from active products; quotation rows are never publicly readable.
+- Keep Cloud RPC declarations in `quotation.functions.ts`, the publishable server client in `quotation.server.ts`, and catalog Query options in `catalog.query.ts`; this preserves the server boundary and loader caching.
+- Category and name search live in route search parameters; selected items and unsaved customer data stay in React state, never persistent browser storage.
+- Use CDN asset pointers for product photographs; `product-images.ts` supplies sample images by product ID while catalog-provided image URLs take precedence.
