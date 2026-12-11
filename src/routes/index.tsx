@@ -25,6 +25,14 @@ export const Route = createFileRoute('/')({
   pendingComponent: () => <p className="empty-state">Preparando nuestros dulces caprichos…</p>,
   component: Index,
 });
+const quickLinks = [
+  { categoria: 'Tortas', label: 'Cotizar torta', nav: 'Tortas' },
+  { categoria: 'Cupcakes', label: 'Cotizar cupcakes', nav: 'Cupcakes' },
+  { categoria: 'Kits Evento', label: 'Armar mi evento', nav: 'Eventos' },
+  { categoria: 'Postres', label: 'Cotizar postres', nav: 'Postres' },
+  { categoria: 'Bocaditos', label: 'Cotizar bocaditos', nav: 'Bocaditos' },
+] as const;
+
 function CatalogError({ reset }: ErrorComponentProps) {
   const router = useRouter();
   return <div className="empty-state"><CakeSlice size={40} /><h1>No pudimos cargar el catálogo</h1><button className="primary-button" onClick={() => { void router.invalidate(); reset(); }}>Intentar nuevamente</button></div>;
@@ -59,20 +67,22 @@ function Index() {
     if (!result.success) { const next: Record<string, string> = {}; for (const issue of result.error.issues) next[String(issue.path[0])] = issue.message; setErrors(next); return; }
     setErrors({}); mutation.mutate({ data: result.data });
   }
+  const goToCategory = () => window.setTimeout(() => document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   const scrollToSummary = () => document.getElementById('tu-cotizacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return <div className="bakery-app">
     <div className="announcement"><Heart size={12} /> Hecho a mano, pensado para tus momentos especiales <Heart size={12} /></div>
     <header className="site-header"><div className="header-inner">
       <Link to="/" className="brand" aria-label="Dulces caprichos, inicio"><span className="brand-symbol"><CakeSlice strokeWidth={1.4} size={29} /></span><span><span className="brand-name">Dulces caprichos<span className="brand-heart">♡</span></span><span className="brand-subtitle">PASTELERÍA ARTESANAL</span></span></Link>
-      <nav aria-label="Navegación principal"><span className="nav-current">Cotizador</span><button className="text-button" onClick={() => setHelp(true)}>¿Cómo funciona?</button></nav>
+      <nav aria-label="Navegación principal"><span className="nav-current">Cotizador</span>{quickLinks.slice(0,3).map((l) => <Link key={l.categoria} to="/" search={{ categoria: l.categoria, q: '' }} resetScroll={false} onClick={goToCategory} className="nav-link">{l.nav}</Link>)}<button className="text-button" onClick={() => setHelp(true)}>¿Cómo funciona?</button></nav>
       <button className="header-cart" onClick={scrollToSummary}><ShoppingBag size={17} /><span>Mi cotización</span><span className="cart-count">{count}</span></button>
     </div></header>
     <main className="page-wrap">
       <div className="breadcrumb"><Link to="/">Inicio</Link><ChevronRight size={12} /><span>Cotizador de tortas y postres</span></div>
       <section className="intro"><div className="eyebrow"><span /> UN CAPRICHO PARA CADA OCASIÓN</div><h1>Tu próxima celebración,<br />un poquito <em>más dulce.</em> <span className="title-spark">✧</span></h1><p>Elige tus favoritos, cuéntanos los detalles y crea tu cotización.<br className="desktop-break" /> Nosotros ponemos el cariño en cada bocado.</p><div className="intro-tags"><span><CakeSlice size={15} /> Elaboración artesanal</span><span><Leaf size={15} /> Ingredientes de calidad</span><span><Heart size={15} /> Hecho con amor</span></div></section>
       <div className="steps"><span className="step active"><b>1</b> Elige tus caprichos</span><span className="step-line" /><span className="step"><b>2</b> Personaliza tu pedido</span><span className="step-line" /><span className="step"><b>3</b> Guarda y comparte</span></div>
+      <nav className="quick-ctas" aria-label="Cotizar por categoría">{quickLinks.map((l) => <Link key={l.categoria} to="/" search={{ categoria: l.categoria, q: '' }} resetScroll={false} onClick={goToCategory} className={category === l.categoria ? 'quick-cta selected' : 'quick-cta'}>{l.label}<ArrowRight size={14} /></Link>)}</nav>
       <div className="quote-layout">
-        <section className="catalog-section" aria-labelledby="catalog-title"><div className="section-heading"><div><h2 id="catalog-title">Nuestros dulces caprichos</h2><p>Cada detalle cuenta. Encuentra el tuyo.</p></div><span className="product-count">{products.length} productos</span></div>
+        <section id="catalogo" className="catalog-section" aria-labelledby="catalog-title"><div className="section-heading"><div><h2 id="catalog-title">Nuestros dulces caprichos</h2><p>Cada detalle cuenta. Encuentra el tuyo.</p></div><span className="product-count">{products.length} productos</span></div>
           <div className="search-box"><Search size={18} /><input aria-label="Buscar por nombre" placeholder="¿Qué se te antoja? Busca tu favorito…" maxLength={100} value={q.slice(0,100)} onChange={(e) => void navigate({ search: (prev) => ({ ...prev, q: e.target.value }), replace: true, resetScroll: false })} />{q && <button aria-label="Limpiar búsqueda" onClick={() => void navigate({ search: (prev) => ({ ...prev, q: '' }), replace: true, resetScroll: false })}><X size={16} /></button>}</div>
           <div className="category-tabs" aria-label="Categorías">{categories.map((c) => <button key={c} aria-pressed={category === c} className={category === c ? 'category selected' : 'category'} onClick={() => void navigate({ search: (prev) => ({ ...prev, categoria: c }), replace: true, resetScroll: false })}>{c}</button>)}</div>
           <div className="sample-note"><Sparkles size={13} /> Catálogo de ejemplo · Fotografías y precios provisionales en USD</div>
